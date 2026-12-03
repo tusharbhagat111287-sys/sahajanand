@@ -1,20 +1,23 @@
 {
-  "name": "SARVOPARI DHAM",
-  "short_name": "SMARAN V1",
+  "name": "Sahajanand Nityam",
+  "short_name": "Sahajanand",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#1a1a1a",
-  "theme_color": "#1a1a1a",
+  "background_color": "#1e1e1e",
+  "theme_color": "#ff9800",
+  "orientation": "portrait",
   "icons": [
     {
-      "src": "https://i.ibb.co/HpDS8yDF/apple-touch-icon.png",
+      "src": "./icon-192.png",
       "sizes": "192x192",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any maskable"
     },
     {
-      "src": "https://i.ibb.co/HpDS8yDF/apple-touch-icon.png",
+      "src": "./icon-512.png",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any maskable"
     }
   ]
 }

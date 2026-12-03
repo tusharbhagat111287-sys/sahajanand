@@ -5,10 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=0">
 <title>SAHAJANAND DHAM NITYAM</title>
 <link rel="manifest" href="manifest.json?v=8">
-<link rel="icon" href="https://i.ibb.co/HpDS8yDF/apple-touch-icon.png">
-<link rel="apple-touch-icon" href="https://i.ibb.co/HpDS8yDF/apple-touch-icon.png">
+<link rel="icon" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./icon-192.png">
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
 
 <style>
@@ -111,7 +110,7 @@ body { background: radial-gradient(circle at top, #26173e 0%, #121216 70%) !impo
       </div>
       <div class="stat-row">
         <div id="clock" class="time-text">--:--</div>
-        <div class="murti-wrap"><img src="https://i.ibb.co/HpDS8yDF/apple-touch-icon.png" class="center-murti" alt="Bhagwan Darshan"></div>
+        <div class="murti-wrap"><img src="./icon-192.png" class="center-murti" alt="Bhagwan Darshan"></div>
         <div class="badge-col">
           <span id="netBadge" class="badge offline">WAIT</span>
           <span id="playModeBadge" class="badge" style="display:none">AUTO</span>
@@ -198,16 +197,16 @@ body { background: radial-gradient(circle at top, #26173e 0%, #121216 70%) !impo
 
 <script>
 // ════════════════════════════════════════
-// CONFIG (SEPARATE PATH: /sahajanand_v1)
+// CONFIG (SAHAJANAND-NITYAM FIREBASE)
 // ════════════════════════════════════════
 const FB_CONFIG = {
-  apiKey:"AIzaSyD7yn5qvHzhNBKc3BIITR5jd9sVwqCjhUQ",
-  authDomain:"smaran-v1.firebaseapp.com",
-  databaseURL:"https://smaran-v1-default-rtdb.firebaseio.com",
-  projectId:"smaran-v1",
-  storageBucket:"smaran-v1.firebasestorage.app",
-  messagingSenderId:"29055392334",
-  appId:"1:29055392334:web:ab4e784646ab1cbbe9011f"
+  apiKey: "AIzaSyDpWJc2LzKqut6NN9sfY7nxcqH7DQUoQ4A",
+  authDomain: "sahajanand-nityam.firebaseapp.com",
+  databaseURL: "https://sahajanand-nityam-default-rtdb.firebaseio.com",
+  projectId: "sahajanand-nityam",
+  storageBucket: "sahajanand-nityam.firebasestorage.app",
+  messagingSenderId: "492142759198",
+  appId: "1:492142759198:web:646ab64120c62f4ad2cd0f"
 };
 
 const LOCAL_IP = "192.168.4.2"; 
@@ -224,11 +223,11 @@ const S_CONF = [
   {t:'g',id:'sg',type:'bell',lbl:'Sunday Godi (Sun)',c:'#388e3c',v:['sunGH','sunGM','enSunG']},
   {t:'g',id:'ds',type:'slot',lbl:'Sun Dhun (Sun)',c:'#1976d2',v:['dhSH','dhSM','dhEH','dhEM','enDS']},
 
-  {t:'a',id:'a1',type:'slot',lbl:'A1: Morning 1 (Everyday)',c:'#388e3c',v:['a1SH','a1SM','a1EH','a1EM','enA1']},
+{t:'a',id:'a1',type:'slot',lbl:'A1: Morning 1 (Everyday)',c:'#388e3c',v:['a1SH','a1SM','a1EH','a1EM','enA1']},
   {t:'a',id:'a2',type:'slot',lbl:'A2: Morning 2 (Everyday)',c:'#388e3c',v:['a2SH','a2SM','a2EH','a2EM','enA2']},
   {t:'a',id:'a3',type:'slot',lbl:'A3: Mon-Sat 4-6:15pm',c:'#ff6f00',v:['a3SH','a3SM','a3EH','a3EM','enA3']},
   {t:'a',id:'a4',type:'slot',lbl:'A4: Mon-Sat 6:18-7:45pm',c:'#ff6f00',v:['a4SH','a4SM','a4EH','a4EM','enA4']},
- {t:'a',id:'a7',type:'slot',lbl:'A7: Mon-Sat 9-10:45pm',c:'#ff6f00',v:['a7SH','a7SM','a7EH','a7EM','enA7']},
+  {t:'a',id:'a7',type:'slot',lbl:'A7: Mon-Sat 9-10:45pm',c:'#ff6f00',v:['a7SH','a7SM','a7EH','a7EM','enA7']},
   {t:'a',id:'a8',type:'slot',lbl:'A8: Mon-Sat Extra',c:'#FF4081',v:['a8SH','a8SM','a8EH','a8EM','enA8']},
   {t:'a',id:'a6',type:'slot',lbl:'A6: Tue 9-11:15pm',c:'#7b1fa2',v:['a6SH','a6SM','a6EH','a6EM','enA6']},
   {t:'a',id:'as1',type:'slot',lbl:'AS1: Sat Eve 1',c:'#ff9800',v:['as1H','as1M','ae1H','ae1M','enAs1']},
@@ -348,15 +347,16 @@ function initFB() {
   try {
     firebase.initializeApp(FB_CONFIG);
     db = firebase.database();
-    // 🟢 અલગ પાથ: /sahajanand_v1 (જૂના મોડ્યુલ સાથે ક્યારેય ભેગું નહીં થાય) 🟢
     cmdRef    = db.ref("/sahajanand_v1/command");
     statusRef = db.ref("/sahajanand_v1/status");
     setRef    = db.ref("/sahajanand_v1/settings");
-    firebase.auth().signInAnonymously().then(() => {
-      fbConnected = true;
-      listenStatus();
-      loadSettingsFromCloud();
-    }).catch(() => { fbConnected = false; });
+
+    db.ref(".info/connected").on("value", snap => {
+      fbConnected = (snap.val() === true);
+    });
+    fbConnected = true;
+    listenStatus();
+    loadSettingsFromCloud();
   } catch(e) { fbConnected = false; }
 }
 
@@ -542,7 +542,6 @@ function syncSettingsToCloud() {
     .finally(()=>{btn.innerText="💾 SAVE & SYNC TO MODULE"; btn.disabled=false;});
   }
 }
-
 function loadSettingsFromCloud() {
   setRef.on("value", snap => {
     if (!snap.exists()) return;

@@ -1,20 +1,46 @@
-const CACHE_NAME = 'smaran-v3';
+const CACHE_NAME = 'sahajanand-nityam-v1';
 
-self.addEventListener('install', (e) => {
-  self.skipWaiting(); // નવી એપ તરત જ ઈન્સ્ટોલ કરશે
-});
+const ASSETS_TO_CACHE = [
+  './',
+  './index.html',
+  './manifest.json',
+  './icon-192.png',
+  './icon-512.png'
+];
 
-self.addEventListener('activate', (e) => {
-  e.waitUntil(
-    caches.keys().then((keyList) => {
-      return Promise.all(keyList.map((key) => {
-        if (key !== CACHE_NAME) return caches.delete(key); // જૂનો કચરો ડીલીટ
-      }));
-    })
+self.addEventListener('install', (event) => {
+  event.waitUntil(
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS_TO_CACHE))
   );
-  return self.clients.claim();
+  self.skipWaiting();
 });
 
-self.addEventListener('fetch', (e) => {
-  e.respondWith(fetch(e.request).catch(() => caches.match(e.request)));
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    caches.keys().then((keys) =>
+      Promise.all(keys.map((key) => (key !== CACHE_NAME ? caches.delete(key) : null)))
+    )
+  );
+  event.waitUntil(clients.claim());
+});
+
+self.addEventListener('fetch', (event) => {
+  const url = event.request.url;
+  if (
+    event.request.method !== 'GET' ||
+    url.includes('/control') ||
+    url.includes('/status') ||
+    url.includes('/get_settings') ||
+    url.includes('/save_settings') ||
+    url.includes('/timesync') ||
+    url.includes('firebaseio.com')
+  ) {
+    return;
+  }
+
+  event.respondWith(
+    fetch(event.request).catch(() =>
+      caches.match(event.request).then((res) => res || (event.request.mode === 'navigate' ? caches.match('./index.html') : null))
+    )
+  );
 });
