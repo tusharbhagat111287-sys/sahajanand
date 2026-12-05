@@ -485,6 +485,7 @@ function cmd(a, f, t) {
   if(a==='shuffle_start')  document.getElementById('btnShuf').classList.toggle('act');
   if(a==='toggle_mute')    document.getElementById('btnMute').classList.toggle('act');
   if(a==='toggle_utsav')   document.getElementById('bUtsav').classList.toggle('act'); 
+if(a==='restart_esp' || a==='restart') document.getElementById('bUtsav').classList.remove('act');
   if(a==='f4_n') { curTrack = (curTrack % TRACKS.length) + 1; isF4Playing = true; highlightActiveTrack(curTrack); }
   if(a==='f4_p') { curTrack = (curTrack - 2 + TRACKS.length) % TRACKS.length + 1; isF4Playing = true; highlightActiveTrack(curTrack); }
   if(a==='stop') { isF4Playing = false; highlightActiveTrack(0); }
