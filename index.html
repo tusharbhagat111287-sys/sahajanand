@@ -149,21 +149,21 @@ body { background: radial-gradient(circle at top, #26173e 0%, #121216 70%) !impo
     </div>
 
     <div class="card">
-      <div class="row-6">
-        <button class="tile-btn t-red" onclick="cmd('restart_esp')"><span class="icon">💫</span>RST</button>
-        <button class="tile-btn t-blu round-btn" onclick="cmd('vol_d')"><span class="icon">➖</span>VOL -</button>
-        <div class="vol-box round-btn" id="volNum">--</div>
-        <button class="tile-btn t-blu round-btn" onclick="cmd('vol_u')"><span class="icon">➕</span>VOL +</button>
-        <button class="tile-btn t-org round-btn" onclick="cmd('warning_bell')"><span class="icon">🔔</span>BELL</button>
-        <button class="tile-btn t-mag" id="bUtsav" onclick="cmd('toggle_utsav')"><span class="icon">🎉</span>UTSAV</button>
-      </div>
-      <div class="c-row" style="margin-bottom:0">
-        <button class="tile-btn t-org" id="devMix2" onclick="cmd('toggle_mix2')"><span class="icon">🎛️</span>MIX-2</button>
-        <button class="tile-btn t-pur" id="devAmp" onclick="cmd('toggle_amp')"><span class="icon">🎚️</span>AMPLI</button>
-        <button class="tile-btn t-teal" id="devMini" onclick="cmd('toggle_mini')"><span class="icon">📻</span>MINI</button>
-        <button class="tile-btn t-pnk" id="devMixer" onclick="cmd('toggle_mixer')"><span class="icon">🎛️</span>MIXER</button>
-        <button class="tile-btn t-org" id="devSpk" onclick="cmd('toggle_spk')"><span class="icon">📢</span>SPIKER</button>
-      </div>
+     <div class="row-6">
+      <button class="tile-btn t-red" onclick="cmd('restart_esp')"><span class="icon">💫</span>RST</button>
+      <button class="tile-btn t-org round-btn" onclick="cmd('warning_bell')"><span class="icon">🔔</span>BELL</button>
+      <button class="tile-btn t-blu round-btn" onclick="cmd('vol_d')"><span class="icon">➖</span>VOL -</button>
+      <div class="vol-box round-btn" id="volNum">--</div>
+      <button class="tile-btn t-blu round-btn" onclick="cmd('vol_u')"><span class="icon">➕</span>VOL +</button>
+      <button class="tile-btn t-mag" id="bUtsav" onclick="cmd('toggle_utsav')"><span class="icon">🎉</span>UTSAV</button>
+    </div>
+    <div class="c-row" style="margin-bottom:0">
+      <button class="tile-btn t-org" id="devMix2" onclick="cmd('toggle_mix2')"><span class="icon">🔋</span>UPS</button>
+      <button class="tile-btn t-pur" id="devAmp" onclick="cmd('toggle_amp')"><span class="icon">🎚️</span>AMPLI</button>
+      <button class="tile-btn t-teal" id="devMini" onclick="cmd('toggle_mini')"><span class="icon">📻</span>MINI</button>
+      <button class="tile-btn t-pnk" id="devMixer" onclick="cmd('toggle_mixer')"><span class="icon">🎛️</span>MIXER</button>
+      <button class="tile-btn t-org" id="devSpk" onclick="cmd('toggle_spk')"><span class="icon">📢</span>SPIKER</button>
+    </div>
     </div>
     <div style="margin-top:25px;font-size:13px;color:#888;font-weight:bold;letter-spacing:1px">
       SAHAJANAND·CLOUD·SMARAN·V2·S3·05-12-2026
@@ -178,7 +178,7 @@ body { background: radial-gradient(circle at top, #26173e 0%, #121216 70%) !impo
       <button class="set-tb" onclick="openSetTab('ma',this)">M-AMP</button>
       <button class="set-tb" onclick="openSetTab('ms',this)">M-SPK</button>
       <button class="set-tb" onclick="openSetTab('mx',this)">MIXER</button>
-      <button class="set-tb" onclick="openSetTab('mx2',this)">MIX-2</button>
+      <button class="set-tb" onclick="openSetTab('mx2',this)">UPS</button>
       <button class="set-tb" onclick="openSetTab('sp',this)">SPIKER</button>
       <button class="set-tb" onclick="openSetTab('lk',this)">LOCK</button>
     </div>
@@ -686,3 +686,4 @@ window.onload = () => {
 </script>
 </body>
 </html>
+
