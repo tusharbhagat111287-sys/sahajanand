@@ -1684,7 +1684,7 @@ function isRecentEspTime(tStr) {
   let diff = Math.abs(nowSec - espSec);
   let wrapped = false;
   if (diff > 43200) { diff = 86400 - diff; wrapped = true; }
-  if (diff > 18) return false;
+  if (diff > 25) return false;
 
   if (dayTok) {
     const espDay = days.indexOf(dayTok);
@@ -1765,17 +1765,36 @@ function clearOfflineUI(msg) {
   updateMuteIcon(false);
 }
 
+function parseEspTimeDriftMs(tStr) {
+  if (!tStr) return null;
+  const s = String(tStr).trim().toUpperCase();
+  const m = s.match(/(?:(SUN|MON|TUE|WED|THU|FRI|SAT)\s+)?(\d{1,2}):(\d{2}):(\d{2})\s*(AM|PM)?/);
+  if (!m) return null;
+  let h = parseInt(m[2], 10);
+  const min = parseInt(m[3], 10), sec = parseInt(m[4], 10), ap = m[5] || null;
+  if (ap === 'PM' && h < 12) h += 12;
+  else if (ap === 'AM' && h === 12) h = 0;
+  if (h > 23 || min > 59 || sec > 59) return null;
+  const now = new Date();
+  const nowSec = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
+  const espSec = h * 3600 + min * 60 + sec;
+  let diff = espSec - nowSec;
+  if (diff > 43200) diff -= 86400;
+  if (diff < -43200) diff += 86400;
+  return diff * 1000;
+}
+
 let curModeStr = '', lastAutoTimeSync = 0;
-function syncModuleTime(mode) {
-  if (Date.now() - lastAutoTimeSync < 15000) return;
+function syncModuleTime(mode, forceNow) {
+  if (!forceNow && Date.now() - lastAutoTimeSync < 15000) return;
   lastAutoTimeSync = Date.now();
   if (mode === 'local') {
-    const n = new Date();
+    const n = new Date(Date.now() + 120);
     fetch(`http://${localIP}/timesync?y=${n.getFullYear()}&mo=${n.getMonth()+1}&d=${n.getDate()}&h=${n.getHours()}&m=${n.getMinutes()}&s=${n.getSeconds()}`, {signal: AbortSignal.timeout(2000)}).catch(()=>{});
   } else if (mode === 'online') {
     setTimeout(() => {
       if (pendingSeq !== null || !cmdRef || !fbConnected || !fbVerified || isBlockedSelf) return;
-      const n = new Date();
+      const n = new Date(Date.now() + 650);
       cmdRef.set({
         action: 'timesync',
         y: n.getFullYear(),
@@ -1786,7 +1805,7 @@ function syncModuleTime(mode) {
         s: n.getSeconds(),
         timestamp: nextTs()
       }).catch(()=>{});
-    }, 500);
+    }, 250);
   }
 }
 
@@ -1994,8 +2013,10 @@ function startLocalPoll() {
 
 function updateUI(d) {
   if (d.time && (localConnected || fbVerified)) {
-    const clk = String(d.time);
-    if (lastClockTxt !== clk) { lastClockTxt = clk; $('clock').textContent = clk; }
+    const drift = parseEspTimeDriftMs(d.time);
+    if (drift !== null && Math.abs(drift) >= 4000 && (Date.now() - lastAutoTimeSync >= 30000)) {
+      syncModuleTime(localConnected ? 'local' : 'online', true);
+    }
   }
   if (!gate(d)) return;
   if (d.statusMsg !== undefined) {
@@ -2369,15 +2390,13 @@ function updateLocalClock() {
     fbVerified = false;
     setMode('offline');
   }
-  if (!localConnected && !fbVerified) {
-    const now = new Date();
-    const days = ["SUN","MON","TUE","WED","THU","FRI","SAT"];
-    let h12 = now.getHours()%12||12;
-    let m = now.getMinutes().toString().padStart(2,'0');
-    let s = now.getSeconds().toString().padStart(2,'0');
-    const clk = `${days[now.getDay()]} ${h12}:${m}:${s}${now.getHours()>=12?' PM':' AM'}`;
-    if (lastClockTxt !== clk) { lastClockTxt = clk; $('clock').textContent = clk; }
-  }
+  const now = new Date();
+  const days = ["SUN","MON","TUE","WED","THU","FRI","SAT"];
+  let h12 = now.getHours()%12||12;
+  let m = now.getMinutes().toString().padStart(2,'0');
+  let s = now.getSeconds().toString().padStart(2,'0');
+  const clk = `${days[now.getDay()]} ${h12}:${m}:${s}${now.getHours()>=12?' PM':' AM'}`;
+  if (lastClockTxt !== clk) { lastClockTxt = clk; $('clock').textContent = clk; }
 }
 
 document.addEventListener('visibilitychange', () => {
@@ -2400,7 +2419,7 @@ buildChakraImage();
 updateMuteIcon(false);
 updateBackupStatusUI();
 updateLocalClock();
-setInterval(updateLocalClock, 1000);
+setInterval(updateLocalClock, 200);
 startLocalPoll();
 checkFirstTimeName();
 
