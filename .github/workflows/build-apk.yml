@@ -4,9 +4,11 @@ on:
   workflow_dispatch:
   push:
     paths:
-      - 'www/**'
+      - 'index.html'
+      - 'fallback.html'
       - 'capacitor.config.json'
       - 'package.json'
+      - '.github/workflows/build-apk.yml'
 
 jobs:
   build:
@@ -26,21 +28,99 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Bundle Offline Assets
+      - name: Prepare www Folder & Offline Assets
         run: |
           mkdir -p www
+          python3 - << 'PYEOF'
+          import os, time
+
+          src_html = ""
+          for cand in ("index.html", "fallback.html"):
+              if os.path.exists(cand):
+                  txt = open(cand, encoding="utf-8").read()
+                  if "FB_CONFIG" in txt and len(txt) > 8000:
+                      src_html = txt
+                      break
+          assert src_html, "ERROR: Main index.html (104 KB) not found!"
+          open("www/fallback.html", "w", encoding="utf-8").write(src_html)
+
+          ts = int(time.time() * 1000)
+          loader = """<!DOCTYPE html>
+          <html lang="gu">
+          <head>
+          <meta charset="UTF-8">
+          <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=0">
+          <meta name="theme-color" content="#060812">
+          <title>SAHAJANAND DHAM</title>
+          <style>
+          html,body{margin:0;padding:0;height:100%;background:#060812;color:#ffe38a;font-family:'Segoe UI',Roboto,sans-serif;display:flex;align-items:center;justify-content:center;flex-direction:column}
+          .spin{width:38px;height:38px;border:3px solid rgba(255,227,138,0.2);border-top-color:#ffd24c;border-radius:50%;animation:s .8s linear infinite;margin-bottom:12px}
+          @keyframes s{to{transform:rotate(360deg)}}
+          </style>
+          </head>
+          <body>
+          <div class="spin"></div>
+          <div style="font-weight:800;letter-spacing:1.4px;font-size:14px">SAHAJANAND DHAM</div>
+          <script>
+          (function(){
+            const BUILD_TS = __BUILD_TS__;
+            const LIVE_URL = "https://tusharbhagat111287-sys.github.io/sahajanand/index.html";
+            function otaHash(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return (h>>>0).toString(36)+'_'+s.length;}
+            const OTA_ENGINE = '<script>/*SAHAJANAND_OTA_ENGINE*/(function(){' +
+              'const U="' + LIVE_URL + '";let lastChk=0;' +
+              'function oH(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return (h>>>0).toString(36)+"_"+s.length;}' +
+              'function checkOta(){' +
+                'if(document.hidden||!navigator.onLine)return;' +
+                'if(Date.now()-lastChk<25000)return;lastChk=Date.now();' +
+                'fetch(U+"?_v="+Date.now(),{cache:"no-store",signal:AbortSignal.timeout(5000)})' +
+                  '.then(r=>{if(!r.ok)throw 0;return r.text();})' +
+                  '.then(t=>{' +
+                    'if(!t||t.length<8000||t.indexOf("</html>")===-1||t.indexOf("FB_CONFIG")===-1)return;' +
+                    'const nh=oH(t),ch=sessionStorage.getItem("sahajanand_running_hash")||"";' +
+                    'if(nh===ch)return;' +
+                    'const lr=parseInt(sessionStorage.getItem("sahajanand_ota_reloaded")||"0",10);' +
+                    'if(Date.now()-lr<15000)return;' +
+                    'try{localStorage.setItem("sahajanand_ota_html",t);localStorage.setItem("sahajanand_ota_ts",String(Date.now()));sessionStorage.setItem("sahajanand_ota_reloaded",String(Date.now()));}catch(e){return;}' +
+                    'if(typeof toast==="function")toast("✨ નવું અપડેટ મળ્યું! ઓટો અપડેટ થઈ રહ્યું છે...");' +
+                    'setTimeout(()=>location.reload(),900);' +
+                  '}).catch(()=>{});' +
+              '}' +
+              'setTimeout(checkOta,1500);' +
+              'document.addEventListener("visibilitychange",()=>{if(!document.hidden)setTimeout(checkOta,800);});' +
+              'window.addEventListener("online",()=>setTimeout(checkOta,1000));' +
+            '})();<\\/script>';
+            function launch(rawHtml){
+              try{sessionStorage.setItem('sahajanand_running_hash',otaHash(rawHtml));}catch(e){}
+              let finalHtml=rawHtml;
+              if(finalHtml.indexOf('SAHAJANAND_OTA_ENGINE')===-1){
+                if(finalHtml.indexOf('</body>')!==-1) finalHtml=finalHtml.replace('</body>',()=>OTA_ENGINE+'</body>');
+                else finalHtml=finalHtml+OTA_ENGINE;
+              }
+              document.open();document.write(finalHtml);document.close();
+            }
+            function boot(){
+              let cached=null,cachedTs=0;
+              try{cached=localStorage.getItem('sahajanand_ota_html');cachedTs=parseInt(localStorage.getItem('sahajanand_ota_ts')||'0',10);}catch(e){}
+              if(cached&&cached.length>8000&&cached.indexOf('FB_CONFIG')!==-1&&cachedTs>=BUILD_TS){launch(cached);return;}
+              fetch('./fallback.html',{cache:'no-store'})
+                .then(r=>r.text())
+                .then(html=>{if(html&&html.length>5000)launch(html);else if(cached)launch(cached);})
+                .catch(()=>{if(cached)launch(cached);else document.body.innerHTML='<div style="padding:20px;text-align:center;color:#ff8a80">Loading Error. Restart App.</div>';});
+            }
+            if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',()=>setTimeout(boot,0));
+            else setTimeout(boot,0);
+          })();
+          </script>
+          </body>
+          </html>
+          """.replace("__BUILD_TS__", str(ts))
+          open("www/index.html", "w", encoding="utf-8").write(loader)
+          PYEOF
           curl -fSL -o www/firebase-app-compat.js https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js
           curl -fSL -o www/firebase-auth-compat.js https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js
           curl -fSL -o www/firebase-database-compat.js https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js
-          if curl -fSL -A "Mozilla/5.0" -o www/icon_dl.png https://tusharbhagat111287-sys.github.io/sahajanand/icon-512.png && [ -s www/icon_dl.png ]; then
-            cp www/icon_dl.png www/icon.png
-            cp www/icon_dl.png www/icon-192.png
-            rm -f www/icon_dl.png
-          elif [ -s www/icon-192.png ] && [ ! -s www/icon.png ]; then
-            cp www/icon-192.png www/icon.png
-          elif [ -s www/icon.png ] && [ ! -s www/icon-192.png ]; then
-            cp www/icon.png www/icon-192.png
-          fi
+          if [ -s icon-512.png ]; then cp icon-512.png www/icon.png; elif [ -s icon.png ]; then cp icon.png www/icon.png; fi
+          if [ -s icon-192.png ]; then cp icon-192.png www/icon-192.png; elif [ -s www/icon.png ]; then cp www/icon.png www/icon-192.png; fi
 
       - name: Install Capacitor & Add Android
         run: |
